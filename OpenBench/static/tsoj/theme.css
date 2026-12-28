@@ -1,0 +1,512 @@
+/* The look of tsoj.page, on top of the stock OpenBench stylesheets.
+ *
+ * Upstream's css is left untouched. This file is loaded last, by one line at the
+ * end of <head> in Templates/OpenBench/base.html, and overrides what it needs to
+ * by reusing the same selectors. After editing, bump the ?N on that line.
+ *
+ * Light or dark follows the system setting. */
+
+@font-face {
+    font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("Jost-latin-ext-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+    font-family: "Jost"; font-style: normal; font-weight: 100 900; font-display: swap;
+    src: url("Jost-latin-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Jost"; font-style: italic; font-weight: 100 900; font-display: swap;
+    src: url("Jost-latin-italic.woff2") format("woff2");
+}
+@font-face {
+    font-family: "Jost_Mediaeval"; font-style: normal; font-weight: bold; font-display: swap;
+    src: url("Jost_Mediaeval-Bold.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Drafting* Mono"; font-style: normal; font-weight: 400; font-display: swap;
+    src: url("DraftingMono-Regular.woff2") format("woff2");
+}
+
+/* Colours: the greys are those of tsoj.page. The status colours are
+   not on the website; they are OpenBench's, toned down to sit among the greys */
+
+:root {
+    color-scheme: dark;
+    --bg-primary: #2d2d2d;
+    --bg-secondary: #3a3a3a;
+    --bg-field: #262626;
+    --text-primary: #ededed;
+    --text-secondary: #cfcfcf;
+    --text-dim: #a8a8a8;
+    --accent: #e0e0e0;
+    --border: #616161;
+    --rule: #484848;
+    --overlay: rgba(255, 255, 255, 0.05);
+    --overlay-strong: rgba(255, 255, 255, 0.1);
+    --underline: rgba(224, 224, 224, 0.5);
+
+    --face: #494949;         /* buttons, table headers */
+    --panel: #383838;        /* larger surfaces */
+    --edge-light: white 17%; /* how much lighter and darker than its own surface */
+    --edge-dark: black 48%;  /* the lit and the shaded edges of a raised thing are */
+    --edge-light-in: white 17%; /* and the same for a sunken one */
+    --edge-dark-in: black 48%;
+
+    --green: #3f6b48;
+    --blue: #35646f;
+    --yellow: #6b6128;
+    --red: #80403f;
+    --neutral: #505050;
+
+    --green-text: #8fcb9b;
+    --yellow-text: #d9c777;
+    --orange-text: #dfa566;
+    --red-text: #ee8f8f;
+}
+
+@media (prefers-color-scheme: light) {
+    :root {
+        color-scheme: light;
+        --bg-primary: #ffffff;
+        --bg-secondary: #f0f0f0;
+        --bg-field: #ffffff;
+        --text-primary: #1a1a1a;
+        --text-secondary: #4a4a4a;
+        --text-dim: #6b6b6b;
+        --accent: #333333;
+        --border: #cccccc;
+        --rule: #e2e2e2;
+        --overlay: rgba(0, 0, 0, 0.04);
+        --overlay-strong: rgba(0, 0, 0, 0.08);
+        --underline: rgba(0, 0, 0, 0.45);
+
+        --face: #dcdcdc;
+        --panel: #ebebeb;
+        --edge-light: white 45%;
+        --edge-dark: black 28%;
+        --edge-light-in: black 10%;
+        --edge-dark-in: black 30%;
+
+        --green: #bfe3c4;
+        --blue: #bfe2ea;
+        --yellow: #efe7ae;
+        --red: #f2c4c2;
+        --neutral: #e0e0e0;
+
+        --green-text: #2b7038;
+        --yellow-text: #77650a;
+        --orange-text: #96540c;
+        --red-text: #b02a2a;
+    }
+}
+
+/* No bouncing past the ends of the page on touch screens and touch pads */
+html { overscroll-behavior-y: none; }
+
+/* OpenBench's own variables, which most of its css is written with */
+
+body {
+    --color1: var(--bg-primary);
+    --color2: var(--bg-primary);
+    --color3: var(--border);
+    --color4: var(--bg-primary);
+    --color-font1: var(--text-primary);
+    --color-font2: var(--text-secondary);
+    --color-font3: var(--text-primary);
+
+    --mono: "Drafting* Mono", monospace;
+    --heading: "Jost_Mediaeval", serif;
+
+    color: var(--text-primary);
+    font-family: "Jost", sans-serif;
+    font-size: 17px;
+    min-height: 100vh;
+}
+
+/* The frame of the page is flat, as on the website: the sidebar, table headers and
+   tabs are told apart by their grey alone, and boxes are a single line.
+
+   Bevels are for what is set into the page (results, fields) and for buttons. These
+   are solid, square pieces with thick flat edges, in shades of their own --surface.
+   No rounding and no blur; the two edge colours meet diagonally in the corners. */
+
+#content :where(.anchorbutton, .page, .preset-delete, .engine-options-popup) { --surface: var(--face); }
+#content :where(.statblock strong, .long-statblock, input, select, textarea) { --surface: var(--bg-field); }
+
+#content :is(.anchorbutton, .page, .engine-options-popup, .preset-delete),
+#content .row input[type="file"]::file-selector-button {
+    border: 3px solid;
+    border-color:
+        color-mix(in srgb, var(--surface), var(--edge-light)) color-mix(in srgb, var(--surface), var(--edge-dark))
+        color-mix(in srgb, var(--surface), var(--edge-dark)) color-mix(in srgb, var(--surface), var(--edge-light));
+    border-radius: 0;
+    background-color: var(--surface);
+}
+
+#content :is(.statblock strong, .long-statblock, .page.current),
+#content .anchorbutton:active:not(.btn-disabled, .btn-empty),
+#content .row :is(input, select, textarea), #content tr.filter-row input {
+    border: 3px solid;
+    border-color:
+        color-mix(in srgb, var(--surface), var(--edge-dark-in)) color-mix(in srgb, var(--surface), var(--edge-light-in))
+        color-mix(in srgb, var(--surface), var(--edge-light-in)) color-mix(in srgb, var(--surface), var(--edge-dark-in));
+    border-radius: 0;
+    background-color: var(--surface);
+}
+
+/* Links */
+
+a:link, a:visited, a:hover, a:active {
+    color: var(--accent);
+}
+
+#content a[href] {
+    text-decoration: underline 1px var(--underline);
+    text-underline-offset: 0.15em;
+}
+
+#content a[href]:hover {
+    text-decoration: underline 1.5px var(--accent);
+}
+
+#content a.site-title, #content a.site-title:hover,
+#content a.anchorbutton, #content a.anchorbutton:hover,
+#content a.page, #content a.page:hover {
+    text-decoration: none;
+}
+
+#content .redlink { color: var(--red-text); }
+
+/* Headings */
+
+#content h2, #content h3, #content h4 {
+    font-family: var(--heading);
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+#content-header h2 { font-size: 2.5rem; line-height: 1.2; margin: 32px 0 28px; }
+#content .site-title { word-spacing: -0.2em; } /* its nbsp is a wide one */
+#content h4 { font-size: 1.2rem; margin: 0 0 0.75rem; }
+#content .form h3 { font-size: 1.25rem; margin: 1.4rem 0 0.5rem; }
+
+/* Sidebar, as the table of contents of the website: flat, and it stays in place */
+
+#sidebar { background-color: var(--bg-secondary); }
+#sidebar ul { margin: 0; padding: 0; line-height: 1.6; }
+#sidebar hr { display: none; }
+#sidebar li a i { margin-right: 4px; color: var(--text-dim); font-size: 0.85em; }
+#sidebar li:hover a i { color: inherit; }
+
+#sidebar li {
+    border-radius: 0;
+    padding: 1px 0;
+    font-size: 14px;
+    transition: none;
+}
+
+#sidebar li:hover { background: none; }
+#sidebar li:hover a { color: var(--text-primary); }
+
+#sidebar .header {
+    margin: 18px 0 4px;
+    color: var(--text-primary);
+    font-family: var(--heading);
+    font-weight: bold;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+    #sidebar {
+        flex: 0 0 220px;
+        box-sizing: border-box;
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+        height: 100vh;
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    #content-parent { min-width: 0; padding-left: 40px; }
+}
+
+/* Tables */
+
+#content table { line-height: 1.25; }
+#content th, #content td { padding: 8px 12px; }
+#content td { border-bottom: 1px solid var(--rule); }
+
+#content .table-header th, #content .stripes th {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+#content .table-header th:first-child { border-top-left-radius: 0; }
+#content .table-header th:last-child { border-top-right-radius: 0; }
+
+/* In the list of tests these are section titles, not columns */
+#content .test-list :is(.table-header, .table-small-header) th {
+    padding-left: 0;
+    background: none;
+    text-align: left;
+}
+
+#content .test-list .table-header th {
+    padding-bottom: 14px;
+    font-family: var(--heading);
+    font-weight: bold;
+    font-size: 1.8rem;
+}
+
+#content .table-small-header th {
+    background-color: var(--bg-secondary);
+    color: var(--text-dim);
+    font-weight: 400;
+}
+
+#content .stripes .table-spacer th, #content .table-spacer tr { background-color: var(--bg-primary); }
+#content .table-spacer-small th, #content .table-spacer-small tr { background-color: var(--bg-secondary); }
+
+/* Rows are told apart by shading where upstream has stripes, otherwise by lines */
+#content .stripes td { border-bottom: none; }
+
+#content .stripes tr:nth-child(even):not(.table-header, .table-small-header, .table-spacer) {
+    background-color: var(--overlay);
+}
+
+#content .hoverable tr:nth-child(n):hover:not(.table-header, .table-small-header, .table-spacer, .table-spacer-small, .filter-row) {
+    background-color: var(--overlay-strong);
+}
+
+/* Labels, gaps and search boxes are not rows to point at */
+#content .hoverable tr:nth-child(n):hover:is(.table-small-header, .table-spacer, .table-spacer-small, .filter-row) {
+    background-color: transparent;
+}
+
+/* Long descriptions end after a whole line, with an ellipsis. Upstream cuts them at
+   a fixed height, and on phones shows all of them */
+@media (min-width: 768px) {
+    #content .test-list tr td.test-info { min-width: 10rem; box-sizing: border-box; }
+
+    #content .test-list tr td.test-info div {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 6;
+        max-height: none;
+    }
+}
+
+#content .numeric { font-variant-numeric: tabular-nums; }
+#content .active-highlight { border-left-color: var(--accent); }
+
+#content .stripes tr.result-bad:not(.table-header) {
+    background-image: linear-gradient(
+        color-mix(in srgb, var(--red) 40%, transparent), color-mix(in srgb, var(--red) 40%, transparent));
+}
+
+#content #machines-table th.sortable.asc::after,
+#content #machines-table th.sortable.desc::after { color: var(--text-dim); }
+
+/* Buttons */
+
+#content .anchor-container { gap: 6px; }
+#content .anchor-container > .anchorbutton { margin-right: 0; }
+#content .form .row { margin-bottom: 0.4rem; }
+
+#content .anchorbutton {
+    box-sizing: border-box;
+    padding: 5px 10px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: none;
+}
+
+#content .anchorbutton:hover:not(.btn-disabled, .btn-empty, .btn-active) {
+    background-image: linear-gradient(var(--overlay-strong), var(--overlay-strong));
+    filter: none;
+}
+
+#content .anchorbutton:is(.btn-blue, .btn-start, .btn-edit, .btn-empty) { --surface: var(--face); }
+#content .anchorbutton.btn-preset { --surface: var(--green); }
+#content .anchorbutton.btn-preset-user { --surface: var(--blue); }
+#content .anchorbutton.btn-yellow { --surface: var(--yellow); }
+#content .anchorbutton.btn-red, #content .preset-delete { --surface: var(--red); }
+
+#content .anchorbutton[class*="btn-"] { background-color: var(--surface); }
+
+/* Books and Engines, as the tabs at the top of the website */
+#content .anchor-container:has(> .btn-start) { justify-content: center; gap: 0; background-color: var(--bg-secondary); }
+
+#content .anchor-container > .anchorbutton.btn-start {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 11px 25px;
+    border: none;
+    box-shadow: none;
+    background: var(--bg-secondary);
+}
+
+#content .anchor-container > .anchorbutton.btn-start:is(.btn-active, :hover) { background: var(--bg-primary); }
+
+#content .anchorbutton:is(.btn-disabled, .btn-empty) {
+    --surface: var(--panel);
+    color: var(--text-dim);
+}
+
+#content .preset-delete { border-width: 2px; border-radius: 0; line-height: 16px; }
+
+#content .regex-option { font-family: var(--mono); border-radius: 0; }
+#content .regex-option.match { background-color: var(--green); }
+#content .regex-option.miss { background-color: var(--red); }
+
+/* Forms */
+
+#content .row label { font-size: 0.95rem; }
+
+#content .row input, #content .row select, #content .row textarea,
+#content tr.filter-row input {
+    padding: 5px 8px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.95rem;
+}
+
+#content .row textarea { font-family: var(--mono); font-size: 0.8rem; }
+#content .row select > option { font-family: inherit; background-color: var(--bg-field); }
+
+#content .row input:focus, #content .row select:focus, #content .row textarea:focus,
+#content tr.filter-row input:focus {
+    background-color: var(--bg-field);
+    color: var(--text-primary);
+    box-shadow: none;
+    outline: 2px solid var(--border);
+}
+
+#content .row input[readonly] { --surface: var(--panel); }
+
+#content .row input[type="file"]::file-selector-button,
+#content .row input[type="file"]::file-selector-button:hover {
+    --surface: var(--face);
+    background-color: var(--face);
+    padding: 3px 8px;
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+/* Results */
+
+#content .statblock {
+    --tile: var(--neutral);
+    padding: 3px 6px;
+    background: none;
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.1;
+}
+
+#content .statblock strong {
+    --surface: var(--tile);
+    display: block;
+    padding: 3px 9px;
+    font-weight: 400;
+}
+
+#content .statblock-green { --tile: var(--green); }
+#content .statblock-blue { --tile: var(--blue); }
+#content .statblock-yellow { --tile: var(--yellow); }
+#content .statblock-red { --tile: var(--red); }
+
+#content .long-statblock {
+    padding: 0.75rem 1rem;
+    font-family: var(--mono);
+    font-size: 13px;
+}
+
+#content .sb-label { color: var(--text-secondary); }
+#content .sb-dim, #content .sb-unit { color: var(--text-dim); }
+
+#content .flag-crash { color: var(--red-text); }
+#content .flag-smp { color: var(--yellow-text); }
+#content .flag-odds { color: var(--orange-text); }
+#content .flag-frc { color: var(--green-text); }
+
+#content #config { border: 1.5px solid var(--border); border-radius: 0; background: none; }
+
+#content .test-config td { padding-top: 5px; padding-bottom: 5px; }
+
+/* The link to the diff is the title of the box, set into its outline as those of the
+   projects on the website. It belongs to the #actions next to the box, so it is placed
+   there from the row that holds both. On phones it stays above the buttons */
+@media (min-width: 768px) {
+    #content .workload-top { position: relative; margin-top: 12px; }
+    #content #config { flex-grow: 1; padding: 20px 12px 12px; }
+
+    #content #actions > h4 {
+        position: absolute;
+        top: 0;
+        left: 28px;
+        max-width: calc(100% - 460px); /* the actions, and some of the outline */
+        margin: 0;
+        padding: 0 6px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transform: translateY(-50%);
+        background-color: var(--bg-primary);
+        font-size: 1.4rem;
+        line-height: 1.3;
+    }
+}
+
+#content .engine-options-popup {
+    z-index: 1;
+}
+
+/* Messages and networks */
+
+#content .error-message { color: var(--red-text); }
+#content .warning-message { color: var(--yellow-text); }
+#content .status-message { color: var(--green-text); }
+
+#content :is(.error-message, .warning-message, .status-message) pre {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+}
+
+#content .default-network { color: var(--yellow-text); }
+#content .was-default-network { color: var(--text-dim); }
+
+/* Italics are for descriptions, for hints, and for what is inactive */
+
+#content .test-list td.test-info,
+#content .row textarea#info,
+#content ::placeholder,
+#content .anchorbutton.btn-disabled {
+    font-style: italic;
+}
+
+#content .row textarea#info { font-family: inherit; font-size: 0.95rem; }
+
+/* Page browser */
+
+#content .page { margin-right: 4px; padding: 2px 0.8rem; color: var(--text-primary); }
+#content a.page:hover { background-image: linear-gradient(var(--overlay-strong), var(--overlay-strong)); }
+
+/* Phones */
+
+@media (max-width: 767px) {
+    #sidebar { background-color: var(--bg-secondary); padding: 60px 20px 20px; box-sizing: border-box; overscroll-behavior-y: none; }
+    #sidebar li { font-size: 17px; }
+    body.sidebar-open #content-header { background: none; }
+    #content-header h2 { margin: 8px 0; font-size: clamp(1.1rem, 5.5vw, 1.6rem); }
+    #content .test-list .table-header th { font-size: 1.5rem; }
+    #content .test-list tr.test-row { border-bottom: none; }
+}
