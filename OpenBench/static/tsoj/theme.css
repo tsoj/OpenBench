@@ -3,6 +3,7 @@
  * Upstream's css is left untouched. This file is loaded last, by one line at the
  * end of <head> in Templates/OpenBench/base.html, and overrides what it needs to
  * by reusing the same selectors. After editing, bump the ?N on that line.
+ * The only other change there is the link to the icon, icon.svg.
  *
  * Light or dark follows the system setting. */
 
