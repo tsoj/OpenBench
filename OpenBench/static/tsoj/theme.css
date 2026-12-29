@@ -276,10 +276,12 @@ a:link, a:visited, a:hover, a:active {
 #content .table-spacer-small th, #content .table-spacer-small tr { background-color: var(--bg-secondary); }
 
 /* Rows are told apart by shading where upstream has stripes, otherwise by lines.
-   Only real rows count, so that a label in between does not break the alternation */
+   Only real rows count, so that a label in between does not break the alternation.
+   The list of tests starts shaded; tables with a grey header start plain, below it */
 #content .stripes td { border-bottom: none; }
 
-#content .stripes tr:nth-child(even of :not(.table-header, .table-small-header, .table-spacer)) {
+#content .test-list tr:nth-child(odd of .test-row),
+#content .stripes:not(.test-list) tr:nth-child(even of :not(.table-header)) {
     background-color: var(--overlay);
 }
 
