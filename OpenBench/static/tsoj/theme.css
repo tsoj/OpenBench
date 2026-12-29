@@ -280,18 +280,12 @@ a:link, a:visited, a:hover, a:active {
    The list of tests starts shaded; tables with a grey header start plain, below it */
 #content .stripes td { border-bottom: none; }
 
-#content .test-list tr:nth-child(odd of .test-row),
+/* No highlight under the mouse. This has to outweigh upstream's, and the shading this */
+#content .hoverable tr:nth-child(n):hover:nth-child(n) { background-color: transparent; }
+
+#content .test-list.hoverable tr:nth-child(odd of .test-row),
 #content .stripes:not(.test-list) tr:nth-child(even of :not(.table-header)) {
     background-color: var(--overlay);
-}
-
-#content .hoverable tr:nth-child(n):hover:not(.table-header, .table-small-header, .table-spacer, .table-spacer-small, .filter-row) {
-    background-color: var(--overlay-strong);
-}
-
-/* Labels, gaps and search boxes are not rows to point at */
-#content .hoverable tr:nth-child(n):hover:is(.table-small-header, .table-spacer, .table-spacer-small, .filter-row) {
-    background-color: transparent;
 }
 
 /* Long descriptions end after a whole line, with an ellipsis. Upstream cuts them at
