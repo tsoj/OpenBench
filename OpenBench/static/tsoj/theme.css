@@ -3,7 +3,8 @@
  * Upstream's css is left untouched. This file is loaded last, by one line at the
  * end of <head> in Templates/OpenBench/base.html, and overrides what it needs to
  * by reusing the same selectors. After editing, bump the ?N on that line.
- * The only other change there is the link to the icon, icon.svg.
+ * The only other changes there are the link to the icon, icon.svg, and the
+ * darkreader-lock, which tells Dark Reader to leave the page alone.
  *
  * Light or dark follows the system setting. */
 
@@ -127,8 +128,8 @@ body {
     min-height: 100vh;
 }
 
-/* The frame of the page is flat, as on the website: the sidebar, table headers and
-   tabs are told apart by their grey alone, and boxes are a single line.
+/* The frame of the page is flat, as on the website: the sidebar and table
+   headers are told apart by their grey alone, and boxes are a single line.
 
    Bevels are for what is set into the page (results, fields) and for buttons. These
    are solid, square pieces with thick flat edges, in shades of their own --surface.
@@ -274,10 +275,11 @@ a:link, a:visited, a:hover, a:active {
 #content .stripes .table-spacer th, #content .table-spacer tr { background-color: var(--bg-primary); }
 #content .table-spacer-small th, #content .table-spacer-small tr { background-color: var(--bg-secondary); }
 
-/* Rows are told apart by shading where upstream has stripes, otherwise by lines */
+/* Rows are told apart by shading where upstream has stripes, otherwise by lines.
+   Only real rows count, so that a label in between does not break the alternation */
 #content .stripes td { border-bottom: none; }
 
-#content .stripes tr:nth-child(even):not(.table-header, .table-small-header, .table-spacer) {
+#content .stripes tr:nth-child(even of :not(.table-header, .table-small-header, .table-spacer)) {
     background-color: var(--overlay);
 }
 
@@ -342,19 +344,28 @@ a:link, a:visited, a:hover, a:active {
 
 #content .anchorbutton[class*="btn-"] { background-color: var(--surface); }
 
-/* Books and Engines, as the tabs at the top of the website */
-#content .anchor-container:has(> .btn-start) { justify-content: center; gap: 0; background-color: var(--bg-secondary); }
+/* Books and Engines, as section titles like those in the list of tests: the current
+   one is lit, the other is a dimmed link */
+#content .anchor-container:has(> a.btn-start) { justify-content: flex-start; gap: 1.75rem; }
 
-#content .anchor-container > .anchorbutton.btn-start {
+#content .anchor-container > a.anchorbutton.btn-start {
     flex: 0 0 auto;
     width: auto;
-    padding: 11px 25px;
+    padding: 0;
     border: none;
     box-shadow: none;
-    background: var(--bg-secondary);
+    background: none;
+    color: var(--text-dim);
+    font-family: var(--heading);
+    font-weight: bold;
+    font-size: 1.8rem;
+    line-height: 1.25;
+    text-decoration: underline 1.5px var(--underline);
+    text-underline-offset: 0.15em;
 }
 
-#content .anchor-container > .anchorbutton.btn-start:is(.btn-active, :hover) { background: var(--bg-primary); }
+#content .anchor-container > a.anchorbutton.btn-start:is(.btn-active, :hover) { color: var(--text-primary); }
+#content .anchor-container > a.anchorbutton.btn-start.btn-active { text-decoration: none; }
 
 #content .anchorbutton:is(.btn-disabled, .btn-empty) {
     --surface: var(--panel);
@@ -448,7 +459,7 @@ a:link, a:visited, a:hover, a:active {
    there from the row that holds both. On phones it stays above the buttons */
 @media (min-width: 768px) {
     #content .workload-top { position: relative; margin-top: 12px; }
-    #content #config { flex-grow: 1; padding: 20px 12px 12px; }
+    #content #config { flex-grow: 1; padding: 30px 12px 12px; }
 
     #content #actions > h4 {
         position: absolute;
