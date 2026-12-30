@@ -105,8 +105,11 @@
     }
 }
 
-/* No bouncing past the ends of the page on touch screens and touch pads */
-html { overscroll-behavior-y: none; }
+/* No bouncing past the ends of the page on touch pads. Not on phones, where this would
+   also take away pulling down to refresh */
+@media (hover: hover) and (pointer: fine) {
+    html { overscroll-behavior-y: none; }
+}
 
 /* OpenBench's own variables, which most of its css is written with */
 
@@ -150,7 +153,8 @@ body {
 
 #content :is(.statblock strong, .long-statblock, .page.current),
 #content .anchorbutton:active:not(.btn-disabled, .btn-empty),
-#content .row :is(input, select, textarea), #content tr.filter-row input {
+#content .row :is(input, select, textarea), #content .row :is(input, select, textarea):focus,
+#content tr.filter-row input {
     border: 3px solid;
     border-color:
         color-mix(in srgb, var(--surface), var(--edge-dark-in)) color-mix(in srgb, var(--surface), var(--edge-light-in))
@@ -389,12 +393,13 @@ a:link, a:visited, a:hover, a:active {
 #content .row textarea { font-family: var(--mono); font-size: 0.8rem; }
 #content .row select > option { font-family: inherit; background-color: var(--bg-field); }
 
+/* A selected field looks like the others */
 #content .row input:focus, #content .row select:focus, #content .row textarea:focus,
 #content tr.filter-row input:focus {
-    background-color: var(--bg-field);
+    background-color: var(--surface);
     color: var(--text-primary);
     box-shadow: none;
-    outline: 2px solid var(--border);
+    outline: none;
 }
 
 #content .row input[readonly] { --surface: var(--panel); }
