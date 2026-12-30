@@ -3,8 +3,8 @@
  * Upstream's css is left untouched. This file is loaded last, by one line at the
  * end of <head> in Templates/OpenBench/base.html, and overrides what it needs to
  * by reusing the same selectors. After editing, bump the ?N on that line.
- * The only other changes there are the link to the icon, icon.svg, and the
- * darkreader-lock, which tells Dark Reader to leave the page alone.
+ * The only other changes there are the link to the icon, icon.svg, the darkreader-lock,
+ * which tells Dark Reader to leave the page alone, and live.js, which is explained there.
  *
  * Light or dark follows the system setting. */
 
