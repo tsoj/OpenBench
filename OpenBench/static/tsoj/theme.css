@@ -157,8 +157,8 @@ body {
 #content tr.filter-row input {
     border: 3px solid;
     border-color:
-        color-mix(in srgb, var(--surface), var(--edge-dark-in)) color-mix(in srgb, var(--surface), var(--edge-light-in))
-        color-mix(in srgb, var(--surface), var(--edge-light-in)) color-mix(in srgb, var(--surface), var(--edge-dark-in));
+        color-mix(in srgb, var(--rim, var(--surface)), var(--edge-dark-in)) color-mix(in srgb, var(--rim, var(--surface)), var(--edge-light-in))
+        color-mix(in srgb, var(--rim, var(--surface)), var(--edge-light-in)) color-mix(in srgb, var(--rim, var(--surface)), var(--edge-dark-in));
     border-radius: 0;
     background-color: var(--surface);
 }
@@ -228,7 +228,7 @@ a:link, a:visited, a:hover, a:active {
 
 @media (min-width: 768px) {
     #sidebar {
-        flex: 0 0 220px;
+        flex: 0 0 clamp(150px, 100vw - 1100px, 220px); /* gives way before the margins do */
         box-sizing: border-box;
         position: sticky;
         top: 0;
@@ -238,7 +238,8 @@ a:link, a:visited, a:hover, a:active {
         overflow-y: auto;
     }
 
-    #content-parent { min-width: 0; padding-left: 40px; }
+    #content-parent { min-width: 0; padding: 0 clamp(20px, 50vw - 585px, 40px); }
+    #content-header h2 { font-size: min(2.5rem, (100vw - 210px) / 15); }
 }
 
 /* Tables */
@@ -292,10 +293,32 @@ a:link, a:visited, a:hover, a:active {
     background-color: var(--overlay);
 }
 
-/* Long descriptions end after a whole line, with an ellipsis. Upstream cuts them at
-   a fixed height, and on phones shows all of them */
+/* The list of tests is a grid, so that names wrap before the page gets wider than the
+   window. On phones upstream has a grid of its own. Long descriptions end after a whole
+   line, with an ellipsis, where upstream cuts them at a fixed height */
 @media (min-width: 768px) {
-    #content .test-list tr td.test-info { min-width: 10rem; box-sizing: border-box; }
+    #content .test-list { display: block; }
+
+    #content .test-list tbody {
+        display: grid;
+        grid-template-columns: auto minmax(0, max-content) auto auto auto minmax(10rem, 1fr);
+    }
+
+    /* Search results start with the date */
+    #content .test-list:has(.datestamp) tbody {
+        grid-template-columns: auto auto minmax(0, max-content) auto auto auto minmax(10rem, 1fr);
+    }
+
+    #content .test-list tr {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        align-items: center;
+    }
+
+    #content .test-list th { grid-column: 1 / -1; }
+    #content .test-list .name-line a { white-space: normal; overflow-wrap: anywhere; }
+    #content .test-list tr td.test-info { width: auto; max-width: none; }
 
     #content .test-list tr td.test-info div {
         display: -webkit-box;
@@ -304,6 +327,55 @@ a:link, a:visited, a:hover, a:active {
         max-height: none;
     }
 }
+
+/* With less space, the description goes below the name, next to the results */
+@media (min-width: 768px) and (max-width: 1249px) {
+    #content .test-list tbody,
+    #content .test-list:has(.datestamp) tbody { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+
+    #content .test-list tr :is(.test-owner, .statblock) { grid-row: 1 / span 2; }
+    #content .test-list tr .test-owner { grid-column: 1; }
+    #content .test-list tr .statblock { grid-column: -2; }
+    #content .test-list tr :is(.test-name, .test-diff, .test-tc) { padding-bottom: 3px; }
+    #content .test-list tr .test-name { grid-column: 2; }
+    #content .test-list tr td.test-info { grid-area: 2 / 2 / auto / -2; align-self: start; padding-top: 0; }
+    #content .test-list tr td.test-info div { -webkit-line-clamp: 3; }
+
+    /* The date goes above the author */
+    #content .test-list tr .datestamp { grid-area: 1 / 1; padding-bottom: 3px; }
+    #content .test-list tr .datestamp ~ .test-owner { grid-row: 2; align-self: start; padding-top: 0; }
+}
+
+/* And with even less, so do the diff and the time control */
+@media (min-width: 768px) and (max-width: 949px) {
+    #content .test-list tbody,
+    #content .test-list:has(.datestamp) tbody { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+
+    #content .test-list tr :is(.test-owner, .statblock) { grid-row: 1 / span 3; }
+    #content .test-list tr .datestamp ~ .test-owner { grid-row: 2 / span 2; }
+    #content .test-list tr .test-name { grid-column: 2 / -2; }
+    #content .test-list tr :is(.test-diff, .test-tc) { grid-row: 2; padding-top: 0; }
+    #content .test-list tr td.test-info { grid-row: 3; }
+}
+
+/* Other tables wrap their long links rather than getting wider than the window. Short
+   ones stay in one piece */
+@media (min-width: 768px) and (max-width: 1379px) {
+    #content .hoverable:not(.test-list) td { white-space: normal; }
+    #content .hoverable:not(.test-list) td:has(a):not(:has(i)) { min-width: 3.75rem; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 768px) and (max-width: 949px) {
+    #content :is(.hoverable:not(.test-list), .test-config) :is(th, td) { padding-left: 6px; padding-right: 6px; }
+}
+
+/* What cannot get any narrower scrolls by itself, not with the whole page: the machines
+   with their search boxes, and the tables on the page of a test */
+@media (max-width: 1060px) {
+    #content #machines-table { display: block; overflow-x: auto; }
+}
+
+#content :is(#summary-container, #results, #parameters) { overflow-x: auto; }
 
 #content .numeric { font-variant-numeric: tabular-nums; }
 #content .active-highlight { border-left-color: var(--accent); }
@@ -427,6 +499,7 @@ a:link, a:visited, a:hover, a:active {
 
 #content .statblock strong {
     --surface: var(--tile);
+    --rim: var(--bg-primary); /* set into the page, so the edges are the page's */
     display: block;
     padding: 3px 9px;
     font-weight: 400;
@@ -519,7 +592,7 @@ a:link, a:visited, a:hover, a:active {
     #sidebar { background-color: var(--bg-secondary); padding: 60px 20px 20px; box-sizing: border-box; overscroll-behavior-y: none; }
     #sidebar li { font-size: 17px; }
     body.sidebar-open #content-header { background: none; }
-    #content-header h2 { margin: 8px 0; font-size: clamp(1.1rem, 5.5vw, 1.6rem); }
+    #content-header h2 { margin: 8px 0; font-size: clamp(1.05rem, 5.1vw, 1.6rem); }
     #content .test-list .table-header th { font-size: 1.5rem; }
     #content .test-list tr.test-row { border-bottom: none; }
 }
